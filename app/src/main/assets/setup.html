@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Libre Host — Instalación</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root { --bg:#0d1117; --card:#161b22; --line:#2a3342; --soft:#1c222d; --txt:#e6edf3;
+          --mut:#94a3b8; --dim:#64748b; --em:#34d399; --em5:#10b981; --em6:#059669; --red:#f87171; --amb:#fbbf24; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin:0; background:var(--bg); color:var(--txt); font-family:'Inter',system-ui,sans-serif; -webkit-font-smoothing:antialiased; }
+  header { position:sticky; top:0; z-index:5; background:rgba(22,27,34,.95); border-bottom:1px solid var(--line); backdrop-filter:blur(8px); }
+  .bar { max-width:680px; margin:0 auto; padding:12px 16px; display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .brand { display:flex; align-items:center; gap:10px; }
+  .logo { width:40px; height:40px; border-radius:12px; background:var(--bg); border:1px solid var(--line); display:flex; align-items:center; justify-content:center; color:var(--em); font-weight:800; font-size:18px; }
+  .name { font-weight:800; font-size:18px; letter-spacing:-.01em; color:#fff; }
+  .pill { font-family:'JetBrains Mono',ui-monospace,monospace; font-size:11px; color:var(--mut); background:var(--bg); border:1px solid var(--line); border-radius:999px; padding:5px 10px; }
+  main { max-width:680px; margin:0 auto; padding:16px; display:flex; flex-direction:column; gap:14px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px; }
+  h2 { margin:0 0 4px; font-size:18px; font-weight:800; color:#fff; }
+  .sub { margin:0 0 14px; font-size:12px; color:var(--mut); line-height:1.5; }
+  .step { display:flex; align-items:flex-start; gap:12px; padding:10px 0; border-top:1px solid var(--line); }
+  .step:first-of-type { border-top:0; }
+  .ico { width:24px; height:24px; border-radius:50%; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; border:1px solid var(--line); color:var(--dim); background:var(--bg); }
+  .ico.done { color:#04130c; background:var(--em); border-color:var(--em); }
+  .ico.error { color:#fff; background:#dc2626; border-color:#dc2626; }
+  .ico.running { border-color:var(--em5); border-top-color:transparent; animation:spin .8s linear infinite; background:transparent; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  .lbl { flex:1; min-width:0; }
+  .lbl b { font-size:14px; font-weight:600; color:#fff; }
+  .lbl span { display:block; font-family:'JetBrains Mono',ui-monospace,monospace; font-size:11px; color:var(--dim); margin-top:2px; }
+  .track { height:6px; background:var(--bg); border-radius:999px; overflow:hidden; margin-top:8px; }
+  .fill { height:100%; background:var(--em5); border-radius:999px; transition:width .3s; }
+  .row { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+  button { font-family:inherit; font-size:13px; font-weight:600; border-radius:12px; padding:10px 16px; cursor:pointer; border:1px solid var(--line); background:var(--soft); color:#e2e8f0; }
+  button:active { background:#252d3b; }
+  button.primary { background:var(--em6); border-color:var(--em6); color:#fff; }
+  button.primary:active { background:var(--em5); }
+  button.danger { color:var(--red); }
+  button:disabled { opacity:.45; }
+  label.chk { display:flex; align-items:center; gap:8px; font-size:12px; color:var(--mut); margin-top:12px; }
+  #log { background:var(--bg); border:1px solid var(--line); border-radius:12px; padding:10px; max-height:280px; overflow:auto;
+         font-family:'JetBrains Mono',ui-monospace,monospace; font-size:11px; line-height:1.5; color:#b6c2d1; white-space:pre-wrap; word-break:break-all; }
+  #log .e { color:var(--red); } #log .w { color:var(--amb); } #log .h { color:var(--em); }
+  .warn { font-size:12px; color:var(--amb); background:rgba(251,191,36,.08); border:1px solid rgba(251,191,36,.3); border-radius:12px; padding:10px 12px; }
+  .ok { font-size:13px; color:var(--em); background:rgba(52,211,153,.08); border:1px solid rgba(52,211,153,.3); border-radius:12px; padding:12px; }
+  .err { font-size:12px; color:var(--red); background:rgba(248,113,113,.08); border:1px solid rgba(248,113,113,.3); border-radius:12px; padding:10px 12px; word-break:break-word; }
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <div class="brand"><div class="logo">L</div><span class="name">Libre Host</span></div>
+  <span class="pill" id="abi">motor local</span>
+</div></header>
+
+<main>
+  <section class="card">
+    <h2>Instalación del motor</h2>
+    <p class="sub">Se instala una sola vez: sistema Ubuntu y Java dentro de la app. Necesita internet y ~1 GB libre. Puedes minimizar la app; seguirá en segundo plano.</p>
+    <div id="steps"></div>
+    <div id="msg" style="margin-top:12px"></div>
+    <div class="row">
+      <button class="primary" id="btn-main" onclick="Android.start()">Instalar</button>
+      <button onclick="Android.copyLog()">Copiar registro</button>
+      <button class="danger" id="btn-reset" onclick="doReset()">Borrar todo</button>
+    </div>
+    <label class="chk"><input type="checkbox" id="compat" onchange="Android.setCompat(this.checked)" /> Modo compatibilidad (más lento; solo si falla la instalación)</label>
+  </section>
+
+  <section class="card">
+    <h2 style="font-size:14px">Registro</h2>
+    <div id="log"></div>
+  </section>
+</main>
+
+<script>
+var firstRender = true;
+function doReset() { if (confirm('¿Borrar todo el motor instalado?')) Android.reset(); }
+function esc(s) { return String(s).replace(/[&<>]/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]; }); }
+
+function render(s) {
+  document.getElementById('abi').textContent = s.abi;
+  if (firstRender) { document.getElementById('compat').checked = s.compat; firstRender = false; }
+
+  var html = '';
+  s.steps.forEach(function (st) {
+    var ic = st.status === 'done' ? '✓' : st.status === 'error' ? '✕' : st.status === 'running' ? '' : '○';
+    var bar = '';
+    if (st.status === 'running' && st.progress >= 0) {
+      bar = '<div class="track"><div class="fill" style="width:' + st.progress + '%"></div></div>';
+    }
+    var extra = (st.status === 'running' && st.progress >= 0) ? '<span>' + st.progress + '%</span>' : '';
+    html += '<div class="step"><div class="ico ' + st.status + '">' + ic + '</div>' +
+            '<div class="lbl"><b>' + esc(st.label) + '</b>' + extra + bar + '</div></div>';
+  });
+  document.getElementById('steps').innerHTML = html;
+
+  var msg = '';
+  if (s.abi.indexOf('arm64') < 0) msg += '<div class="warn">Este móvil no es arm64. Por ahora solo se soporta arm64.</div>';
+  if (s.error) msg += '<div class="err">' + esc(s.error) + '</div>';
+  if (s.done) msg += '<div class="ok">✓ Motor listo. Siguiente etapa: servidor Minecraft + panel dentro de la app.</div>';
+  document.getElementById('msg').innerHTML = msg;
+
+  var b = document.getElementById('btn-main');
+  if (s.running) { b.disabled = true; b.textContent = 'Instalando…'; }
+  else if (s.done) { b.disabled = true; b.textContent = 'Motor listo ✓'; }
+  else { b.disabled = false; b.textContent = s.error ? 'Reintentar' : 'Instalar'; }
+  document.getElementById('btn-reset').disabled = s.running;
+
+  var log = document.getElementById('log');
+  var near = log.scrollHeight - log.scrollTop - log.clientHeight < 40;
+  log.innerHTML = s.log.map(function (l) {
+    var c = /error|fail|E:|denied|cannot/i.test(l) ? 'e' : /warn|W:/i.test(l) ? 'w' : /^---|===/.test(l) ? 'h' : '';
+    return '<div class="' + c + '">' + esc(l) + '</div>';
+  }).join('');
+  if (near) log.scrollTop = log.scrollHeight;
+}
+
+function tick() {
+  try { render(JSON.parse(Android.getState())); } catch (e) {}
+}
+tick();
+setInterval(tick, 700);
+</script>
+</body>
+</html>
