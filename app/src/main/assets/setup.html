@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Libre Host — Instalación</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root { --bg:#0d1117; --card:#161b22; --line:#2a3342; --soft:#1c222d; --txt:#e6edf3;
+          --mut:#94a3b8; --dim:#64748b; --em:#34d399; --em5:#10b981; --em6:#059669; --red:#f87171; --amb:#fbbf24; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin:0; background:var(--bg); color:var(--txt); font-family:'Inter',system-ui,sans-serif; -webkit-font-smoothing:antialiased; }
+  header { position:sticky; top:0; z-index:5; background:rgba(22,27,34,.95); border-bottom:1px solid var(--line); backdrop-filter:blur(8px); }
+  .bar { max-width:680px; margin:0 auto; padding:12px 16px; display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .brand { display:flex; align-items:center; gap:10px; }
+  .logo { width:40px; height:40px; border-radius:12px; background:var(--bg); border:1px solid var(--line); display:flex; align-items:center; justify-content:center; color:var(--em); font-weight:800; font-size:18px; }
+  .name { font-weight:800; font-size:18px; letter-spacing:-.01em; color:#fff; }
+  .pill { font-family:'JetBrains Mono',ui-monospace,monospace; font-size:11px; color:var(--mut); background:var(--bg); border:1px solid var(--line); border-radius:999px; padding:5px 10px; }
+  main { max-width:680px; margin:0 auto; padding:16px; display:flex; flex-direction:column; gap:14px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px; }
+  h2 { margin:0 0 4px; font-size:18px; font-weight:800; color:#fff; }
+  .sub { margin:0 0 14px; font-size:12px; color:var(--mut); line-height:1.5; }
+  .step { display:flex; align-items:flex-start; gap:12px; padding:10px 0; border-top:1px solid var(--line); }
+  .step:first-of-type { border-top:0; }
+  .ico { width:24px; height:24px; border-radius:50%; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; border:1px solid var(--line); color:var(--dim); background:var(--bg); }
+  .ico.done { color:#04130c; background:var(--em); border-color:var(--em); }
+  .ico.error { color:#fff; background:#dc2626; border-color:#dc2626; }
+  .ico.running { border-color:var(--em5); border-top-color:transparent; animation:spin .8s linear infinite; background:transparent; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  .lbl { flex:1; min-width:0; }
+  .lbl b { font-size:14px; font-weight:600; color:#fff; }
+  .lbl span { display:block; font-family:'JetBrains Mono',ui-monospace,monospace; font-size:11px; color:var(--dim); margin-top:2px; }
+  .track { height:6px; background:var(--bg); border-radius:999px; overflow:hidden; margin-top:8px; }
+  .fill { height:100%; background:var(--em5); border-radius:999px; transition:width .3s; }
+  .row { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+  button { font-family:inherit; font-size:13px; font-weight:600; border-radius:12px; padding:10px 16px; cursor:pointer; border:1px solid var(--line); background:var(--soft); color:#e2e8f0; }
+  button:active { background:#252d3b; }
+  button.primary { background:var(--em6); border-color:var(--em6); color:#fff; }
+  button.primary:active { background:var(--em5); }
+  button.danger { color:var(--red); }
+  button:disabled { opacity:.45; }
+  label.chk { display:flex; align-items:center; gap:8px; font-size:12px; color:var(--mut); margin-top:12px; }
+  #log, .logbox { background:var(--bg); border:1px solid var(--line); border-radius:12px; padding:10px; max-height:280px; overflow:auto;
+         font-family:'JetBrains Mono',ui-monospace,monospace; font-size:11px; line-height:1.5; color:#b6c2d1; white-space:pre-wrap; word-break:break-all; }
+  #log .e, .logbox .e { color:var(--red); } #log .w, .logbox .w { color:var(--amb); } #log .h, .logbox .h { color:var(--em); }
+  .warn { font-size:12px; color:var(--amb); background:rgba(251,191,36,.08); border:1px solid rgba(251,191,36,.3); border-radius:12px; padding:10px 12px; }
+  .ok { font-size:13px; color:var(--em); background:rgba(52,211,153,.08); border:1px solid rgba(52,211,153,.3); border-radius:12px; padding:12px; }
+  .err { font-size:12px; color:var(--red); background:rgba(248,113,113,.08); border:1px solid rgba(248,113,113,.3); border-radius:12px; padding:10px 12px; word-break:break-word; }
+
+  .head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; }
+  .head h2 { margin:0; }
+  .st { font-family:'JetBrains Mono',ui-monospace,monospace; font-size:11px; border-radius:999px; padding:5px 10px; border:1px solid var(--line); background:var(--bg); color:var(--mut); }
+  .st.run { color:var(--em); border-color:rgba(52,211,153,.4); } .st.mid { color:var(--amb); border-color:rgba(251,191,36,.4); }
+  .kv { display:flex; align-items:center; justify-content:space-between; gap:10px; background:var(--bg); border:1px solid var(--line); border-radius:12px; padding:10px 12px; font-size:12px; color:var(--mut); }
+  .kv code { font-family:'JetBrains Mono',ui-monospace,monospace; font-size:13px; color:#fff; }
+  .lab { display:block; font-size:11px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--mut); margin:14px 0 6px; }
+  select, input[type=number], input[type=text] { font-family:inherit; font-size:13px; background:var(--soft); color:#e2e8f0; border:1px solid var(--line); border-radius:12px; padding:10px 12px; max-width:100%; }
+  input[type=text] { width:100%; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px; }
+  .chip { font-family:'JetBrains Mono',ui-monospace,monospace; font-size:11px; padding:5px 10px; border-radius:10px; background:var(--bg); color:#cbd5e1; }
+  .cmd { display:flex; gap:8px; margin-top:8px; }
+  .cmd input { flex:1; font-family:'JetBrains Mono',ui-monospace,monospace; }
+  .small { font-size:11px; color:var(--dim); margin-top:6px; word-break:break-word; }
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <div class="brand"><div class="logo">L</div><span class="name">Libre Host</span></div>
+  <span class="pill" id="abi">motor local</span>
+</div></header>
+
+<main>
+  <div id="view-install" style="display:flex; flex-direction:column; gap:14px">
+  <section class="card">
+    <h2>Instalación del motor</h2>
+    <p class="sub">Se instala una sola vez: sistema Ubuntu y Java dentro de la app. Necesita internet y ~1 GB libre. Puedes minimizar la app; seguirá en segundo plano.</p>
+    <div id="steps"></div>
+    <div id="msg" style="margin-top:12px"></div>
+    <div class="row">
+      <button class="primary" id="btn-main" onclick="Android.start()">Instalar</button>
+      <button onclick="Android.copyLog()">Copiar registro</button>
+      <button class="danger" id="btn-reset" onclick="doReset()">Borrar todo</button>
+    </div>
+    <label class="chk"><input type="checkbox" id="compat" onchange="Android.setCompat(this.checked)" /> Modo compatibilidad (más lento; solo si falla la instalación)</label>
+  </section>
+
+  <section class="card">
+    <h2 style="font-size:14px">Registro</h2>
+    <div id="log"></div>
+  </section>
+  </div>
+
+  <div id="view-server" style="display:none; flex-direction:column; gap:14px">
+    <section class="card">
+      <div class="head"><h2>Servidor</h2><span class="st" id="srv-pill">Offline</span></div>
+      <div class="kv"><span>LAN <code id="lan">—</code></span><button onclick="copyLan()">Copiar</button></div>
+      <div class="row">
+        <button class="primary" id="btn-start" onclick="srvStart()">Iniciar</button>
+        <button id="btn-stop" onclick="Android.srvStop()">Detener</button>
+        <button class="danger" id="btn-kill" onclick="Android.srvKill()">Forzar cierre</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="head"><h2>Software</h2><span class="st" id="ver-pill">sin .jar</span></div>
+      <span class="lab" style="margin-top:0">Paper</span>
+      <div class="row" style="margin-top:0">
+        <select id="ver-sel"><option>Cargando…</option></select>
+        <button class="primary" id="btn-dl" onclick="srvDl()">Descargar</button>
+      </div>
+      <div class="track" id="dl-track" style="display:none"><div class="fill" id="dl-fill" style="width:0"></div></div>
+      <div id="dl-err" class="small" style="color:var(--red)"></div>
+      <span class="lab">RAM (MB)</span>
+      <input type="number" id="ram" value="1024" min="256" max="8192" step="128" />
+      <label class="chk"><input type="checkbox" id="eula" onchange="Android.srvEula(this.checked)" /> Acepto el EULA de Minecraft (aka.ms/MinecraftEULA)</label>
+    </section>
+
+    <section class="card">
+      <div class="head"><h2 style="font-size:14px">Consola</h2></div>
+      <div class="chips" id="chips"></div>
+      <div id="slog" class="logbox"></div>
+      <div class="cmd"><input type="text" id="cmd" placeholder="comando" autocomplete="off" autocapitalize="off" />
+        <button class="primary" onclick="sendCmd()">Enviar</button></div>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2 style="font-size:14px">Avanzado</h2>
+    <div class="row" style="margin-top:8px">
+      <button id="btn-toggle" onclick="toggleInstall()">Ver instalación</button>
+    </div>
+    <span class="lab">Interfaz desde URL (desarrollo)</span>
+    <input type="text" id="dev-url" placeholder="https://raw.githubusercontent.com/…/setup.html" autocomplete="off" autocapitalize="off" />
+    <div class="row">
+      <button onclick="devUse()">Usar URL</button>
+      <button onclick="Android.reloadUi()">Recargar</button>
+      <button onclick="devClear()">Usar la incluida</button>
+    </div>
+  </section>
+</main>
+
+<script>
+var firstRender = true;
+function doReset() { if (confirm('¿Borrar el motor y los servidores?')) Android.reset(); }
+function esc(s) { return String(s).replace(/[&<>]/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]; }); }
+
+function render(s) {
+  document.getElementById('abi').textContent = s.abi;
+  if (firstRender) { document.getElementById('compat').checked = s.compat; firstRender = false; }
+
+  var html = '';
+  s.steps.forEach(function (st) {
+    var ic = st.status === 'done' ? '✓' : st.status === 'error' ? '✕' : st.status === 'running' ? '' : '○';
+    var bar = '';
+    if (st.status === 'running' && st.progress >= 0) {
+      bar = '<div class="track"><div class="fill" style="width:' + st.progress + '%"></div></div>';
+    }
+    var extra = (st.status === 'running' && st.progress >= 0) ? '<span>' + st.progress + '%</span>' : '';
+    html += '<div class="step"><div class="ico ' + st.status + '">' + ic + '</div>' +
+            '<div class="lbl"><b>' + esc(st.label) + '</b>' + extra + bar + '</div></div>';
+  });
+  document.getElementById('steps').innerHTML = html;
+
+  var msg = '';
+  if (s.abi.indexOf('arm64') < 0) msg += '<div class="warn">Este móvil no es arm64. Por ahora solo se soporta arm64.</div>';
+  if (s.error) msg += '<div class="err">' + esc(s.error) + '</div>';
+  if (s.done) msg += '<div class="ok">✓ Motor listo.</div>';
+  document.getElementById('msg').innerHTML = msg;
+
+  var b = document.getElementById('btn-main');
+  if (s.running) { b.disabled = true; b.textContent = 'Instalando…'; }
+  else if (s.done) { b.disabled = true; b.textContent = 'Motor listo ✓'; }
+  else { b.disabled = false; b.textContent = s.error ? 'Reintentar' : 'Instalar'; }
+  document.getElementById('btn-reset').disabled = s.running;
+
+  var log = document.getElementById('log');
+  var near = log.scrollHeight - log.scrollTop - log.clientHeight < 40;
+  log.innerHTML = s.log.map(function (l) {
+    var c = /error|fail|E:|denied|cannot/i.test(l) ? 'e' : /warn|W:/i.test(l) ? 'w' : /^---|===/.test(l) ? 'h' : '';
+    return '<div class="' + c + '">' + esc(l) + '</div>';
+  }).join('');
+  if (near) log.scrollTop = log.scrollHeight;
+}
+
+var forceInstall = false, lastVers = '', ramInit = false, lastSrvDone = null;
+var CHIPS = ['list', 'tps', 'save-all', 'whitelist on', 'whitelist off', 'op ', 'deop '];
+
+function toggleInstall() { forceInstall = !forceInstall; tick(); }
+function srvStart() { Android.srvStart(parseInt(document.getElementById('ram').value, 10) || 1024); }
+function srvDl() { var v = document.getElementById('ver-sel').value; if (v) Android.srvDownload(v); }
+function copyLan() { var t = document.getElementById('lan').textContent; if (t && t !== '—') Android.copyText(t + ':25565'); }
+function sendCmd() {
+  var i = document.getElementById('cmd'); var c = i.value.trim();
+  if (c) { Android.srvCmd(c); i.value = ''; }
+}
+function devUse() { Android.devSet(document.getElementById('dev-url').value); }
+function devClear() { Android.devSet(''); }
+
+function renderServer(s) {
+  var pill = document.getElementById('srv-pill');
+  var names = { stopped: 'Offline', starting: 'Iniciando…', running: 'Online', stopping: 'Deteniendo…' };
+  pill.textContent = names[s.status] || s.status;
+  pill.className = 'st ' + (s.status === 'running' ? 'run' : s.status === 'stopped' ? '' : 'mid');
+  document.getElementById('lan').textContent = s.lan || '—';
+  document.getElementById('ver-pill').textContent = s.hasJar ? ('Paper ' + s.version) : 'sin .jar';
+
+  var stopped = s.status === 'stopped';
+  document.getElementById('btn-start').disabled = !(stopped && s.hasJar && s.eula);
+  document.getElementById('btn-stop').disabled = !(s.status === 'running' || s.status === 'starting');
+  document.getElementById('btn-kill').disabled = stopped;
+  document.getElementById('btn-dl').disabled = !stopped || s.dlBusy || !s.versions.length;
+  document.getElementById('eula').disabled = !stopped;
+  var cb = document.getElementById('eula');
+  if (document.activeElement !== cb) cb.checked = s.eula;
+  if (!ramInit) { document.getElementById('ram').value = s.ramMb; ramInit = true; }
+
+  var key = s.versions.join(',');
+  if (key !== lastVers) {
+    lastVers = key;
+    document.getElementById('ver-sel').innerHTML = s.versions.map(function (v) { return '<option>' + esc(v) + '</option>'; }).join('') || '<option value="">—</option>';
+  }
+  var tr = document.getElementById('dl-track');
+  tr.style.display = s.dlBusy ? 'block' : 'none';
+  document.getElementById('dl-fill').style.width = Math.max(0, s.dlProgress) + '%';
+  document.getElementById('dl-err').textContent = s.dlError || s.versionsError || '';
+
+  var log = document.getElementById('slog');
+  var near = log.scrollHeight - log.scrollTop - log.clientHeight < 40;
+  log.innerHTML = s.log.map(function (l) {
+    var c = /ERROR|Exception|FATAL/.test(l) ? 'e' : /WARN/.test(l) ? 'w' : /\[LibreHost\]/.test(l) ? 'h' : '';
+    return '<div class="' + c + '">' + esc(l) + '</div>';
+  }).join('');
+  if (near) log.scrollTop = log.scrollHeight;
+}
+
+function tick() {
+  var s;
+  try { s = JSON.parse(Android.getState()); } catch (e) { return; }
+  render(s);
+  var showServer = s.done && !forceInstall;
+  document.getElementById('view-install').style.display = showServer ? 'none' : 'flex';
+  document.getElementById('view-server').style.display = showServer ? 'flex' : 'none';
+  document.getElementById('btn-toggle').textContent = showServer ? 'Ver instalación' : (s.done ? 'Ver servidor' : 'Ver instalación');
+  if (s.done && !lastSrvDone) { Android.srvVersions(); }
+  lastSrvDone = s.done;
+  if (showServer) {
+    try { renderServer(JSON.parse(Android.srvState())); } catch (e) {}
+  }
+}
+
+(function init() {
+  var c = document.getElementById('chips');
+  CHIPS.forEach(function (x) {
+    var b = document.createElement('button');
+    b.className = 'chip'; b.textContent = x.trim() + (x.slice(-1) === ' ' ? ' …' : '');
+    b.onclick = function () {
+      if (x.slice(-1) === ' ') { var i = document.getElementById('cmd'); i.value = x; i.focus(); } else { Android.srvCmd(x); }
+    };
+    c.appendChild(b);
+  });
+  document.getElementById('cmd').addEventListener('keydown', function (e) { if (e.key === 'Enter') sendCmd(); });
+  try { document.getElementById('dev-url').value = Android.devGet(); } catch (e) {}
+})();
+tick();
+setInterval(tick, 700);
+</script>
+</body>
+</html>
